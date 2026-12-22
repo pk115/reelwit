@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="ReelWit. Trace the story, frame by frame.">
+<rect width="1280" height="640" fill="#0c2423"/>
+<g transform="translate(72 72) scale(.94)"><rect width="120" height="120" rx="30" fill="#ceff63"/><path fill="#112a28" fill-rule="evenodd" d="M28 96V24h39a28 28 0 0 1 13 53l18 19H71L51 73v23zM51 39v29l25-14.5Z"/></g>
+<g font-family="Arial, sans-serif" fill="#f5faef">
+<text x="212" y="165" font-size="104" font-weight="700" letter-spacing="-5">ReelWit</text>
+<text x="72" y="257" font-size="44" letter-spacing="-1">Trace the story, frame by frame.</text>
+<text x="1206" y="103" font-family="Consolas, monospace" font-size="25" text-anchor="end" fill="#ceff63">v4.1.0</text>
+</g>
+<g transform="translate(72 318)">
+<clipPath id="clip0"><rect width="216" height="148" rx="14"/></clipPath>
+<g clip-path="url(#clip0)"><rect width="216" height="148" fill="#ff9867"/>
+<circle cx="50" cy="93" r="28" fill="#fff4cd"/>
+<path d="M-5 125L80 67l50 45 58-30 67 30v55H-5" fill="#347176"/>
+<path d="M-8 117Q50 115 140 94T245 107V160H-8" fill="#18484a"/>
+<path d="M-6 131Q56 109 137 124T228 128V160H-6" fill="#0e3936"/>
+</g><text x="2" y="185" font-size="21" fill="#9ab9ae" font-family="Consolas,monospace">00:00</text></g>
+<g transform="translate(302 318)">
+<clipPath id="clip1"><rect width="216" height="148" rx="14"/></clipPath>
+<g clip-path="url(#clip1)"><rect width="216" height="148" fill="#ffd28b"/>
+<circle cx="76" cy="53" r="28" fill="#fff4cd"/>
+<path d="M-5 125L65 67l50 45 58-30 67 30v55H-5" fill="#347176"/>
+<path d="M-8 117Q50 124 140 94T245 107V160H-8" fill="#18484a"/>
+<path d="M-6 131Q56 109 137 124T228 128V160H-6" fill="#0e3936"/>
+</g><text x="2" y="185" font-size="21" fill="#9ab9ae" font-family="Consolas,monospace">00:08</text></g>
+<g transform="translate(532 318)">
+<clipPath id="clip2"><rect width="216" height="148" rx="14"/></clipPath>
+<g clip-path="url(#clip2)"><rect width="216" height="148" fill="#a2e3d6"/>
+<circle cx="102" cy="36" r="28" fill="#fff4cd"/>
+<path d="M-5 125L50 67l50 45 58-30 67 30v55H-5" fill="#347176"/>
+<path d="M-8 117Q50 133 140 94T245 107V160H-8" fill="#18484a"/>
+<path d="M-6 131Q56 109 137 124T228 128V160H-6" fill="#0e3936"/>
+</g><text x="2" y="185" font-size="21" fill="#ceff63" font-family="Consolas,monospace">00:17</text></g>
+<g transform="translate(762 318)">
+<clipPath id="clip3"><rect width="216" height="148" rx="14"/></clipPath>
+<g clip-path="url(#clip3)"><rect width="216" height="148" fill="#699db2"/>
+<circle cx="128" cy="60" r="28" fill="#fff4cd"/>
+<path d="M-5 125L35 67l50 45 58-30 67 30v55H-5" fill="#347176"/>
+<path d="M-8 117Q50 142 140 94T245 107V160H-8" fill="#18484a"/>
+<path d="M-6 131Q56 109 137 124T228 128V160H-6" fill="#0e3936"/>
+</g><text x="2" y="185" font-size="21" fill="#9ab9ae" font-family="Consolas,monospace">00:34</text></g>
+<g transform="translate(992 318)">
+<clipPath id="clip4"><rect width="216" height="148" rx="14"/></clipPath>
+<g clip-path="url(#clip4)"><rect width="216" height="148" fill="#395472"/>
+<circle cx="154" cy="99" r="28" fill="#fff4cd"/>
+<path d="M-5 125L20 67l50 45 58-30 67 30v55H-5" fill="#347176"/>
+<path d="M-8 117Q50 151 140 94T245 107V160H-8" fill="#18484a"/>
+<path d="M-6 131Q56 109 137 124T228 128V160H-6" fill="#0e3936"/>
+</g><text x="2" y="185" font-size="21" fill="#9ab9ae" font-family="Consolas,monospace">00:52</text></g>
+<path d="M72 554h1136" stroke="#305450" stroke-width="5"/>
+<path d="M72 554h568" stroke="#ceff63" stroke-width="5"/>
+<circle cx="640" cy="554" r="12" fill="#ceff63"/>
+</svg>

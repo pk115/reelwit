@@ -1,0 +1,4 @@
+interface:
+  display_name: "ReelWit"
+  short_description: "Analyze local videos, YouTube and Shorts with timestamps"
+  default_prompt: "Use $reelwit to summarize this video or YouTube link with timestamps and verify key moments."
