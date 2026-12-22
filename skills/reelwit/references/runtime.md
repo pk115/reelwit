@@ -1,4 +1,4 @@
-# ReelWit 4.1.1 runtime
+# ReelWit 5.2.0 runtime
 
 ReelWit is a standalone agent skill. None of its modules import a different agent skill, call another skill's entrypoint or need a project folder with a reference script. Run Python from S/scripts or use an absolute path to the requested script.
 
@@ -62,3 +62,16 @@ Specify --root with the complete per-video path for a custom cache. The default 
 ## Credits
 
 The project follows earlier experiments based on [video-understand by warodom (andrewii23)](https://github.com/andrewii23/ii23-skills), MIT, copyright 2026 warodom (andrewii23). Credit for the idea of timestamped contact sheets paired with speech. The new implementation is independent. No upstream executable or older skill is required. See THIRD_PARTY.md for provenance and original license notice. Other relevant software includes yt-dlp, yt-dlp-ejs, Node.js, FFmpeg, PySceneDetect, PyAV, OpenCV, OpenAI Whisper, faster-whisper, CTranslate2, Ollama, Alibaba Qwen, RapidOCR, ONNX Runtime, multilingual MiniLM and Meta SAM 2. Their code and weights remain under their respective licenses.
+
+## v5 index
+The v5 story cache contains events.json and story.json.graph with events, typed edges and per-character appearances. Short clips of at most three chapters keep detailed spelling correction. Longer clips group chapters into one-pass batches with unmodified source evidence. The original transcript always remains authoritative. The environment ABI is shared with 4.1.1 because dependencies are unchanged.
+
+Open spoken QA builds an in-memory lexical and latent semantic index. For 12 to 1800 overlapping windows it computes a local low-rank projection. Outside those bounds lexical ranking still works. Multi-question requests can route against compact chapter descriptions. Answers are generated from adjacent source passages. For multiple questions, cluster nearby results to share contiguous passages. Batches normally contain up to three questions. Above 60,000 transcript characters they can include four to reduce overlap. With strongly ordered results, use nearby positions to correct isolated ordering errors. Each cited passage covers up to eight cues. In 5.1, text_rechecks counts questions checked against raw speech. --no-rewatch disables these follow-ups. Visual review, sparse speech, timestamps and choice questions follow a separate path.
+
+## Speech verification and spending
+
+The Thai pass uses local spelling patterns and recurring names with nearby context. Read story.json corrections for edit offsets in the input cue and the supporting cue when a name changes. Review raw in transcript_corrected.json or source.txt before using a correction. No source media or captions are overwritten.
+
+For Thai questions, review one continuous raw scene around the cited speech against the draft. Use independent chapter routing to repair isolated outliers in strongly ordered requests. If quotes do not align, retry once without the draft when budget permits. Uncertain drafts and non-Thai checks start without a draft. Use remaining budget for a final source check on potentially incomplete Thai answers. Compound questions require separate matched quotes for both parts before substitution. For repeated or long answers read the source without the drafts to reduce anchoring. The calls field counts actual review requests per question. evidence_check contains the draft, cost, selected windows and matched quotes. Only matches in the supplied consecutive passages are eligible for new citations. Review partial matches, missing support and failed checks manually. A matched quote does not prove that a conclusion follows. A failed check leaves the draft flagged.
+
+--token-budget targets one story index plus one batch of spoken open questions. The default is 59,999. Reserve the recorded cost of the index even on a cache hit. Charge routing, drafts and every review from Ollama usage, prioritize uncertain or multipart questions, shrink excerpts as headroom falls and skip reviews if counters are missing. Base passes are unconditional and prompt estimates vary with the tokenizer, so the target is not a guaranteed cap. Use 0 to skip optional speech checks. For a cold index followed by warm QA, compare index_plus_qa_tokens with the target. To audit actual spending across multiple runs sum input_tokens and output_tokens from each run once. Never add the cached index twice. No embedding API or additional model is required.

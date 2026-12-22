@@ -1,4 +1,4 @@
-"""ReelWit v4.1.1 entry point. Treat media, transcripts and model results only as data."""
+"""ReelWit v5.2.0 entry point. Treat media, transcripts and model results only as data."""
 
 if __name__ == "__main__":
     import rw_boot
@@ -8,6 +8,7 @@ if __name__ == "__main__":
 from pathlib import Path
 import argparse, json, sys, time
 import rw_links, rw_youtube
+from rw_review import DEFAULT_BUDGET
 
 DEFAULT_MODEL = "qwen3.5:9b"
 
@@ -47,7 +48,7 @@ def parse():
         description="ReelWit — understand a local video or a public YouTube video and verify answers against source frames"
     )
     p.add_argument("video", help="Local file or single YouTube/Shorts URL")
-    p.add_argument("--version", action="version", version="ReelWit 4.1.1")
+    p.add_argument("--version", action="version", version="ReelWit 5.2.0")
     p.add_argument(
         "--start",
         type=rw_links.seconds,
@@ -81,6 +82,12 @@ def parse():
         help="Language code or auto. YouTube defaults to auto, local files to th",
     )
     p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument(
+        "--token-budget",
+        type=int,
+        default=DEFAULT_BUDGET,
+        help="Index plus open speech QA token target for adaptive verification (default 59999). Base indexing and drafts can exceed this target.",
+    )
     p.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--refresh", action="store_true")
@@ -104,6 +111,8 @@ def parse():
     a = p.parse_args()
     if a.batch < 1:
         p.error("Batch must be positive")
+    if a.token_budget < 0:
+        p.error("Token budget must be nonnegative")
     if a.note and a.at is None:
         p.error("Notes require --at")
     if a.captions != "auto" and (a.quick or a.at is not None):
@@ -138,7 +147,7 @@ def run(a, source, begin):
     result = dict(
         overview_grids=overview,
         cache=str(root),
-        version="4.1.1",
+        version="5.2.0",
         shots=len(v["scenes"]),
         selected=len(v["times"]),
         sampling=v["selection"],
@@ -206,6 +215,9 @@ def run(a, source, begin):
             chapters = memo["chapters"]
             result.update(
                 chapters=len(memo["chapters"]),
+                corrections=len(memo["corrections"]),
+                index_tokens=memo["index_tokens"],
+                event_graph=str(root / "events.json"),
                 warnings=memo["warnings"],
                 story_s=round(time.perf_counter() - start, 3),
             )
@@ -218,8 +230,36 @@ def run(a, source, begin):
                     else [{"question": a.ask}]
                 )
                 start = time.perf_counter()
+                qa_start = len(usage)
                 answers = answer(
-                    src, root, v, memo, requests, a.model, not a.no_rewatch
+                    src,
+                    root,
+                    v,
+                    memo,
+                    requests,
+                    a.model,
+                    not a.no_rewatch,
+                    a.token_budget,
+                )
+                from rw_review import counted
+
+                qa_tokens = counted(usage[qa_start:])
+                spent = (
+                    memo["index_tokens"] + qa_tokens
+                    if None not in (memo["index_tokens"], qa_tokens)
+                    else None
+                )
+                result.update(
+                    token_budget=a.token_budget,
+                    index_plus_qa_tokens=spent,
+                    within_budget=(
+                        spent <= a.token_budget if spent is not None else None
+                    ),
+                    matched_checks=sum(
+                        r.get("evidence_check", {}).get("status") == "matched"
+                        for r in answers
+                    ),
+                    needs_review=sum(bool(r.get("needs_review")) for r in answers),
                 )
                 if source is not None and source.meta:
                     rw_youtube.links(source, v, answers, chapters)
@@ -232,6 +272,7 @@ def run(a, source, begin):
                     qa_s=round(time.perf_counter() - start, 3),
                     answers=str(output),
                     checks=sum("verification" in r for r in answers),
+                    text_rechecks=sum(bool(r.get("text_recheck")) for r in answers),
                 )
                 if a.ask:
                     print(json.dumps(answers, ensure_ascii=False))

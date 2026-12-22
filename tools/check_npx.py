@@ -62,7 +62,7 @@ def main():
             ]
             if (
                 subprocess.check_output([*cmd, "--version"], cwd=project).strip()
-                != b"ReelWit 4.1.1"
+                != b"ReelWit 5.2.0"
             ):
                 raise RuntimeError("Version mismatch")
             if host == ".agents" and root.exists():

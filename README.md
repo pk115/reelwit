@@ -1,3 +1,5 @@
+> Local build v5.2.0 prioritizes risky answers, preserves drafts and retrieves related scenes under a 59,999-token target. The GitHub instructions below refer to the published version.
+
 ![ReelWit 4.1.1 — Trace the story, frame by frame](assets/social-preview.png)
 
 [ภาษาไทย](README.th.md) · [Benchmarks](docs/BENCHMARKS.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Release notes](CHANGELOG.md)

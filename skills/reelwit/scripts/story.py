@@ -12,7 +12,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-VERSION = "story-3.4"
+VERSION = "story-5.1"
 TEXT = {"type": "string"}
 NUM = {"type": "integer"}
 
@@ -613,6 +613,7 @@ def build(
         not force
         and marker.is_file()
         and corrected.is_file()
+        and (root / "events.json").is_file()
         and all((root / f).is_file() for f in files)
     ):
         try:
@@ -624,10 +625,35 @@ def build(
             pass
     warnings = []
     thai = any(re.search("[ก-๙]", s["text"]) for s in segments)
-    persons, edits = _character_pass(segments, model, thai, warnings)
     chapters = _partition(segments, cuts, duration)
-    causes = _chapter_pass(chapters, segments, persons, model, thai, warnings)
-    summary, links = _recap(chapters, causes, model, thai, warnings, segments, persons)
+    import sys
+
+    if __package__:
+        from . import rw_memory, rw_thai, rw_review, local_llm
+    else:
+        import rw_memory, rw_thai, rw_review, local_llm
+    calls = getattr(local_llm, "usage", [])
+    first_call = len(calls)
+    if len(chapters) <= 3:
+        # Small inputs fit the detailed speech-correction pass.
+        persons, edits = _character_pass(segments, model, thai, warnings)
+        causes = _chapter_pass(chapters, segments, persons, model, thai, warnings)
+        summary, links = _recap(
+            chapters, causes, model, thai, warnings, segments, persons
+        )
+    else:
+        persons, edits, causes, summary, links = rw_memory.synthesize(
+            chapters, segments, model, thai, warnings, sys.modules[__name__]
+        )
+    if thai:
+        segments, additional = rw_thai.correct_thai(segments, persons)
+        edits.extend(additional)
+        if additional:
+            for person in persons:
+                forms = [person["name"], *person.get("aliases", [])]
+                hits = [s for s in segments if any(name in s["text"] for name in forms)]
+                person["evidence"] = [s["id"] for s in hits]
+                person["mentions"] = [dict(segment=s["id"], t=s["t"]) for s in hits]
     for c in chapters:
         spoken = "".join(s["text"] for s in _window(c, segments))
         if re.search(
@@ -659,7 +685,11 @@ def build(
     ]
     overview = _overview(summary, chapters, persons, causes, links)
     shots = _shot_memory(cuts, duration, chapters, segments)
+    events = rw_memory.graph(chapters, persons, segments)
+    _write(root / "events.json", events)
     doc = dict(
+        graph=events,
+        index_tokens=rw_review.counted(calls[first_call:]),
         version=VERSION,
         model=model,
         fingerprint=digest,

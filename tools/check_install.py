@@ -21,7 +21,7 @@ def main():
         runtime = Path(meta["environment"])
         cli = skill / "scripts/reelwit.py"
         out = subprocess.check_output([sys.executable, "-B", cli, "--version"])
-        if out.strip() != b"ReelWit 4.1.1" or meta["version"] != "4.1.1":
+        if out.strip() != b"ReelWit 5.2.0" or meta["version"] != "5.2.0":
             raise RuntimeError("Version mismatch")
     suite(skill, runtime)
 

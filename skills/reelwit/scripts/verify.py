@@ -4,7 +4,8 @@ import json, math, re
 from collections import Counter
 from pathlib import Path
 import vision
-from local_llm import ask
+from local_llm import ask, usage
+from rw_review import review as review_speech, DEFAULT_BUDGET
 
 VISUAL = re.compile(
     r"มองเห็น|หน้าจอ|ท่าทาง|สีอะไร|สวมใส่|เครื่องแต่งกาย|ในภาพ|ลักษณะ|"
@@ -330,7 +331,9 @@ def review(src, root, v, q, prior, rows, ids, model, ts=None, visual=False):
     return revised, images
 
 
-def answer(src, root, v, memo, requests, model, rewatch=True):
+def answer(
+    src, root, v, memo, requests, model, rewatch=True, token_budget=DEFAULT_BUDGET
+):
     if not isinstance(requests, list) or not requests:
         raise ValueError("Expected a list of questions")
     questions = [guard(q) for q in requests]
@@ -340,6 +343,37 @@ def answer(src, root, v, memo, requests, model, rewatch=True):
         raise ValueError("Expected positive finite video duration")
     times = _index_times(v)
     sparse = _sparse(rows, duration)
+    if (
+        not sparse
+        and memo.get("graph")
+        and all(
+            not q.get("choices")
+            and not _timestamps(q["question"])
+            and not VISUAL.search(q["question"])
+            for q in questions
+        )
+    ):
+        from rw_search import Search, route, answer_batch
+
+        qa_start = len(usage)
+        index = Search(rows, memo)
+        queries = [q["question"] for q in questions]
+        routes = route(index, queries, memo, model, ask)
+        # One shared review pass handles weak drafts as well as plausible but
+        # incorrect ones. Count retrieval and all drafts before allocating it.
+        items = answer_batch(index, queries, routes, model, ask, False)
+        if rewatch:
+            review_speech(
+                items,
+                rows,
+                model,
+                ask,
+                usage,
+                qa_start,
+                memo.get("index_tokens"),
+                token_budget,
+            )
+        return items
     results = []
     batch_size = 3 if any(not q.get("choices") for q in questions) else 6
     for i in range(0, len(questions), batch_size):

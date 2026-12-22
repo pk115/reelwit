@@ -6,7 +6,9 @@ import platform
 from rw_youtube import lock, commit, read, safe_dir
 
 BASE = Path(__file__).resolve().parents[1]
-VERSION = "4.1.1"
+VERSION = "5.2.0"
+# v5 uses exactly the v4.1.1 dependency set.
+ENV_ABI = "4.1.1"
 MODEL = "mobiuslabsgmbh/faster-whisper-large-v3-turbo"
 REVISION = "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
 PYTHON = "Scripts/python.exe" if os.name == "nt" else "bin/python"
@@ -29,7 +31,7 @@ def online(feature):
 
 def cached(name, prepare, valid):
     """Publish only verified environments. The venv stays at its original path."""
-    key = f"{name}-{VERSION}-{sys.platform}-{platform.machine()}"
+    key = f"{name}-{ENV_ABI}-{sys.platform}-{platform.machine()}"
     folder = safe_dir(root() / "envs" / key)
     pointer = folder / "ready.json"
     with lock(folder, wait=1800):

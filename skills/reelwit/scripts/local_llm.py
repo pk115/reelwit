@@ -60,6 +60,7 @@ def ask(prompt, model="qwen3-vl:4b", images=None, max_tokens=1500, schema=None):
     )
     if schema:
         payload["format"] = schema
+    started = time.perf_counter()
     # The thinking edition needs an explicit closed thought prefix for constrained output.
     if model == "qwen3-vl:4b":
         payload.pop("messages")
@@ -83,6 +84,13 @@ def ask(prompt, model="qwen3-vl:4b", images=None, max_tokens=1500, schema=None):
             input=result.get("prompt_eval_count"),
             output=result.get("eval_count"),
             seconds=round(result.get("total_duration", 0) / 1e9, 3),
+            client_s=round(time.perf_counter() - started, 3),
+            load_s=round(result.get("load_duration", 0) / 1e9, 3),
+            inference_s=round(
+                (result.get("prompt_eval_duration", 0) + result.get("eval_duration", 0))
+                / 1e9,
+                3,
+            ),
         )
     )
     if not output.strip() or result.get("done_reason") == "length":
