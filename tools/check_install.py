@@ -1,4 +1,5 @@
 """Offline functional checks for both installed copies in a disposable home."""
+
 import argparse
 import json
 import os
@@ -20,8 +21,12 @@ def main():
         runtime = Path(meta["environment"])
         cli = skill / "scripts/reelwit.py"
         out = subprocess.check_output([sys.executable, "-B", cli, "--version"])
-        if out.strip() != b"ReelWit 4.1.0" or meta["version"] != "4.1.0":
+        if out.strip() != b"ReelWit 4.1.1" or meta["version"] != "4.1.1":
             raise RuntimeError("Version mismatch")
+    suite(skill, runtime)
+
+
+def suite(skill, runtime):
     python = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     os.environ["PATH"] = str(python.parent) + os.pathsep + os.environ["PATH"]
     for args in (

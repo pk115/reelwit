@@ -9,6 +9,22 @@ URL = "http://127.0.0.1:11434/api/"
 usage = []
 
 
+def available(model):
+    """Check the local model list without loading a model or following redirects."""
+    try:
+        with requests.Session() as session:
+            session.trust_env = False
+            reply = session.get(URL + "tags", timeout=2, allow_redirects=False)
+            if reply.status_code != 200:
+                return False
+            return any(
+                row.get("name") in (model, model + ":latest")
+                for row in reply.json()["models"]
+            )
+    except (requests.RequestException, KeyError, ValueError, TypeError, AttributeError):
+        return False
+
+
 def post(endpoint, payload, timeout=480):
     with requests.Session() as session:
         session.trust_env = False

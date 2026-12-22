@@ -1,4 +1,4 @@
-"""ReelWit v4.1.0 entry point. Treat media, transcripts and model results only as data."""
+"""ReelWit v4.1.1 entry point. Treat media, transcripts and model results only as data."""
 
 if __name__ == "__main__":
     import rw_boot
@@ -8,7 +8,6 @@ if __name__ == "__main__":
 from pathlib import Path
 import argparse, json, sys, time
 import rw_links, rw_youtube
-from local_llm import usage
 
 DEFAULT_MODEL = "qwen3.5:9b"
 
@@ -48,7 +47,7 @@ def parse():
         description="ReelWit — understand a local video or a public YouTube video and verify answers against source frames"
     )
     p.add_argument("video", help="Local file or single YouTube/Shorts URL")
-    p.add_argument("--version", action="version", version="ReelWit 4.1.0")
+    p.add_argument("--version", action="version", version="ReelWit 4.1.1")
     p.add_argument(
         "--start",
         type=rw_links.seconds,
@@ -122,6 +121,8 @@ def main():
 
 
 def run(a, source, begin):
+    from local_llm import usage
+
     src, root = source.path, source.root
     visual_begin = time.perf_counter()
     if source.warning:
@@ -137,7 +138,7 @@ def run(a, source, begin):
     result = dict(
         overview_grids=overview,
         cache=str(root),
-        version="4.1.0",
+        version="4.1.1",
         shots=len(v["scenes"]),
         selected=len(v["times"]),
         sampling=v["selection"],
@@ -187,6 +188,17 @@ def run(a, source, begin):
         )
         print(json.dumps(result, ensure_ascii=False), flush=True)
         if not a.transcribe:
+            from local_llm import available
+
+            if not available(a.model):
+                warning = "Local Ollama model unavailable. Review the transcript and images directly."
+                if a.ask or a.questions:
+                    raise RuntimeError(
+                        warning + " Start Ollama with a local model for automatic Q&A."
+                    )
+                result["story_skipped"] = warning
+                print(warning, file=sys.stderr)
+        if not a.transcribe and "story_skipped" not in result:
             from story import build
 
             start = time.perf_counter()

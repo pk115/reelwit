@@ -1,14 +1,14 @@
-# ReelWit 4.1.0 runtime
+# ReelWit 4.1.1 runtime
 
 ReelWit is a standalone agent skill. None of its modules import a different agent skill, call another skill's entrypoint or need a project folder with a reference script. Run Python from S/scripts or use an absolute path to the requested script.
 
 ## Installation
 
-Run Python 3.12 on install.py from the extracted release. The base install creates a separate environment under ~/.reelwit/envs, including FFmpeg, Node.js and yt-dlp. The entry points read runtime.json automatically. Use --quick for images, or --transcribe --captions required for public videos with accessible captions.
+Use Python 3.12 with pip and venv. Run scripts directly. A manager-installed copy has no runtime.json. On first analysis the launcher prepares a private environment in ~/.reelwit/envs for this release and platform, including FFmpeg, Node.js and yt-dlp. Set REELWIT_HOME to change the parent of envs. Cached setup is shared across managers. If a download fails, fix connectivity and retry the same command. Set REELWIT_OFFLINE=1 to prevent fresh automatic setup downloads. This flag does not block network access for URL inputs, third-party extras or your host agent.
 
-For optional local audio transcription use install.py --speech. This downloads [Whisper Large V3 Turbo for CTranslate2](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo) at revision 0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf. Inference tries CUDA float16 if available, with CPU int8 fallback. Use --device cpu or --device cuda to pin the device. Use --batch 2 for low VRAM. Windows may also read CUDA libraries from ~/.cache/reelwit-runtime/nvidia or ~/.cache/vup-cuda/nvidia. See detail.md for optional segmentation and search.
+For local audio when a transcript is required, the first use prepares [Whisper Large V3 Turbo](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo) revision 0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf. Use --device cpu or --device cuda to pin inference. Auto mode can fall back to CPU. Use --batch 2 for low VRAM. Use --quick to skip speech. See detail.md for SAM and optional extras.
 
-For full chapter and QA passes start local Ollama on 127.0.0.1:11434 and use install.py --story. This includes speech and pulls qwen3.5:9b. For another local multimodal model with structured output use --model NAME. Weights are downloaded separately. To upgrade, repeat the installation with --replace, the original --target and all desired options.
+Optional synthesis and local Q&A require Ollama at 127.0.0.1:11434 with qwen3.5:9b or another suitable local model selected by --model. The default analysis can return story_skipped with images and a transcript. The separate release installer still supports --speech, --story, --target and --replace for managed upgrades of direct installations.
 
 ## Public YouTube videos and Shorts
 

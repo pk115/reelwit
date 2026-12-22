@@ -8,80 +8,19 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import venv
 
-BASE = Path(__file__).resolve().parent
-VERSION = "4.1.0"
-FILES = ("SKILL.md", "THIRD_PARTY.md", "LICENSE")
+BASE = Path(__file__).resolve().parent / "skills" / "reelwit"
+sys.path.insert(0, str(BASE / "scripts"))
+from rw_runtime import VERSION, call, install_runtime
+
+FILES = (
+    "SKILL.md",
+    "THIRD_PARTY.md",
+    "LICENSE",
+    "requirements.txt",
+    "requirements-speech.txt",
+)
 FOLDERS = {"scripts": ".py", "tests": ".py", "references": ".md", "agents": ".yaml"}
-
-
-def call(*args, **kwargs):
-    subprocess.run(args, check=True, **kwargs)
-
-
-def install_runtime(base, speech):
-    base.mkdir(parents=True, exist_ok=True)
-    runtime = Path(tempfile.mkdtemp(prefix="v410-", dir=base))
-    try:
-        return setup_environment(runtime, speech)
-    except BaseException:
-        shutil.rmtree(runtime, ignore_errors=True)
-        raise
-
-
-def setup_environment(runtime, speech):
-    print("Creating isolated Python environment", runtime, flush=True)
-    venv.EnvBuilder(with_pip=True).create(runtime)
-    folder = runtime / ("Scripts" if os.name == "nt" else "bin")
-    py = folder / ("python.exe" if os.name == "nt" else "python")
-    requirements = ["-r", BASE / "requirements.txt"]
-    if speech:
-        requirements.extend(["-r", BASE / "requirements-speech.txt"])
-    call(
-        py,
-        "-I",
-        "-m",
-        "pip",
-        "--isolated",
-        "install",
-        "--disable-pip-version-check",
-        "--only-binary=:all:",
-        *requirements,
-    )
-    call(py, "-I", "-m", "pip", "check")
-    # Use the wheel's native FFmpeg, including libx264, in this environment only.
-    binary = subprocess.check_output(
-        [
-            py,
-            "-I",
-            "-X",
-            "utf8",
-            "-c",
-            "from imageio_ffmpeg import get_ffmpeg_exe; print(get_ffmpeg_exe())",
-        ],
-        env={k: v for k, v in os.environ.items() if k != "IMAGEIO_FFMPEG_EXE"},
-        encoding="utf8",
-    ).strip()
-    dest = folder / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")
-    if Path(binary).resolve() != dest.resolve():
-        shutil.copy2(binary, dest)
-    call(dest, "-version", stdout=subprocess.DEVNULL)
-    call(folder / ("node.exe" if os.name == "nt" else "node"), "--version")
-    call(py, "-I", "-c", "import cv2,av,numpy,scenedetect,yt_dlp,requests,PIL")
-    if speech:
-        call(
-            py,
-            "-I",
-            "-c",
-            """from huggingface_hub import snapshot_download
-from faster_whisper import WhisperModel
-snapshot_download('mobiuslabsgmbh/faster-whisper-large-v3-turbo',
- revision='0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf',
- allow_patterns=['*.json','model.bin'])""",
-        )
-        (runtime / "speech.enabled").touch()
-    return runtime
 
 
 def stage(folder, runtime):

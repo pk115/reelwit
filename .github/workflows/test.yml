@@ -17,5 +17,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -X utf8 tools/check_npx.py
       - run: python -X utf8 install.py --home "${{ runner.temp }}/rw test" --target both
       - run: python -X utf8 tools/check_install.py "${{ runner.temp }}/rw test"

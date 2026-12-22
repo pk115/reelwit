@@ -8,7 +8,8 @@ if __name__ == "__main__":
 from pathlib import Path
 import os, sys, json, time, tempfile
 
-MODEL = "mobiuslabsgmbh/faster-whisper-large-v3-turbo"
+from rw_runtime import MODEL, ensure_speech
+
 DLL_HANDLES = []
 
 
@@ -32,21 +33,10 @@ def transcribe(src, root, lang="th", batch=8, device="auto", force=False):
         old = json.loads(target.read_text(encoding="utf8"))
         if old.get("settings") == settings:
             return old
-    cuda_paths()
-    try:
-        import ctranslate2, av
-        from faster_whisper import WhisperModel, BatchedInferencePipeline
-        from huggingface_hub import snapshot_download
-    except ImportError as exc:
-        raise RuntimeError(
-            "For local speech run install.py --replace --speech from the release. "
-            "For images only use --quick."
-        ) from exc
+    import av
 
+    gpu = False
     start = time.perf_counter()
-    gpu = ctranslate2.get_cuda_device_count() > 0 and device != "cpu"
-    if device == "cuda" and not gpu:
-        raise RuntimeError("CUDA unavailable")
     with av.open(str(src)) as video:
         s = video.streams.video[0]
         length = float(
@@ -55,14 +45,18 @@ def transcribe(src, root, lang="th", batch=8, device="auto", force=False):
         has_audio = bool(video.streams.audio)
     rows = []
     if has_audio:
+        ensure_speech(Path(sys.prefix))
+        cuda_paths()
+        import ctranslate2
+        from faster_whisper import WhisperModel, BatchedInferencePipeline
+
+        gpu = ctranslate2.get_cuda_device_count() > 0 and device != "cpu"
+        if device == "cuda" and not gpu:
+            raise RuntimeError("CUDA unavailable")
 
         def infer(gpu):
             model = WhisperModel(
-                snapshot_download(
-                    MODEL,
-                    revision="0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
-                    local_files_only=True,
-                ),
+                (Path(sys.prefix) / "speech.enabled").read_text(encoding="utf8"),
                 device="cuda" if gpu else "cpu",
                 compute_type="float16" if gpu else "int8",
                 local_files_only=True,

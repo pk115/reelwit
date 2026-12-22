@@ -54,26 +54,34 @@ def safe_dir(path):
 
 
 @contextmanager
-def lock(folder):
+def lock(folder, wait=0):
     # The OS releases this advisory lock even if a worker is interrupted.
     handle = folder / ".active"
     if handle.is_symlink():
         raise ValueError("Invalid cache lock")
     with handle.open("a+b") as f:
-        f.seek(0)
-        try:
-            if os.name == "nt":
-                import msvcrt
+        deadline = time.monotonic() + wait
+        while True:
+            f.seek(0)
+            try:
+                if os.name == "nt":
+                    import msvcrt
 
-                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
 
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as exc:
-            raise BlockingIOError(
-                "This YouTube cache entry is busy. Retry shortly."
-            ) from exc
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if time.monotonic() >= deadline:
+                    msg = (
+                        "ReelWit setup is busy"
+                        if wait
+                        else "This YouTube cache entry is busy"
+                    )
+                    raise BlockingIOError(msg + ". Retry shortly.") from exc
+                time.sleep(0.25)
         yield
 
 

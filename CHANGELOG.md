@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.1.1
+
+- Install the self-contained skills/reelwit folder via the skills CLI or Codex skill-installer.
+- Prepare isolated dependencies at first analysis. Share verified environments across local copies and serialize competing first launches.
+- Fetch Whisper on demand for audio and SAM 2.1 Small for explicit segmentation. Keep Ollama optional.
+- Exercise manager installation, cold startup, offline reuse and the earlier direct installer in CI.
+
 ## 4.1.0
 
 - Analyze individual public YouTube videos and Shorts with time ranges, caption selection, source timestamps and media cache controls.

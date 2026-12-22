@@ -155,9 +155,9 @@ def tracks(args, root):
         )
     dump(dest / "windows.json", queue)
     if use_sam:
-        home = Path(
-            os.environ.get("REELWIT_SAM", Path.home() / ".cache/vup-sam2")
-        ).resolve()
+        import rw_sam
+
+        home = rw_sam.runtime(args.sam_device)
         exe = home / "env" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
         if not exe.is_file():
             raise FileNotFoundError(f"Missing SAM 2 runtime at {exe}")
@@ -439,4 +439,7 @@ def main():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf8")
-    main()
+    try:
+        main()
+    except (OSError, RuntimeError, ValueError) as exc:
+        sys.exit(f"ReelWit: {exc}")

@@ -51,6 +51,6 @@ These scripts require Python 3.12, PyAV, NumPy, OpenCV and FFmpeg. Color mode us
 
 Semantic retrieval uses tokenizers and ONNX Runtime with the [Xenova conversion of multilingual MiniLM](https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2). Set REELWIT_ENCODER to a directory containing tokenizer.json and model_quantized.onnx. The default points to the machine's existing model cache ~/.cache/vup-models.
 
-Segmentation uses [Meta SAM 2.1 Hiera Small](https://github.com/facebookresearch/sam2), Apache-2.0. Set REELWIT_SAM to the model runtime root containing source/ with the official checkout, env/ with PyTorch, torchvision, hydra-core, Pillow, iopath and tqdm, and sam2.1_hiera_small.pt. The default is ~/.cache/vup-sam2. No agent skill or remote inference service is required by these optional passes.
+Explicit --sam2 or --sam-batch tracking prepares [Meta SAM 2.1 Hiera Small](https://github.com/facebookresearch/sam2) with a separate CPU PyTorch environment. The source archive and checkpoint are checked against pinned SHA-256 values. The first setup requires internet access and can use several GB of disk space. For your own runtime, including CUDA, set REELWIT_SAM to a trusted directory with source/ containing the official checkout, env/ containing PyTorch, torchvision, hydra-core, Pillow, iopath and tqdm, and sam2.1_hiera_small.pt. Custom runtimes are never replaced automatically.
 
 Run python -X utf8 tests/check_detail.py --extras to exercise synthetic fixtures with CPU-based OCR, search and two SAM jobs. Omit --extras for a quick test.
