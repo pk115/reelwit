@@ -4,11 +4,18 @@
 
 # ReelWit
 
-A standalone video analysis skill for Codex and Claude Code. Turn a local video or an authorized public YouTube link into timestamped contact sheets. Follow the story across scene changes, match captions to frames and revisit uncertain moments.
+Ask Codex or Claude Code what happened in a local video, a public YouTube video or a Short. ReelWit gives the agent a timeline of images and speech so you can check the answer against the source.
 
-![Six timestamped frames from a synthetic sunrise and sunset clip](assets/example.jpg)
+[Install](#one-command-install) · [Try an example](#try-it) · [See the benchmarks](docs/BENCHMARKS.md)
 
-*Actual output from a 12-second synthetic clip processed with `--quick`. Each label shows the time and shot index.*
+## What ReelWit can do
+
+![ReelWit selects key frames of a sailboat, matches speech to the scene and zooms in on a detail at 01:24.](assets/features.webp)
+
+- **Scan long videos quickly.** When an index exceeds 72 images, start with a 64-frame overview. The full sheets stay available for closer review.
+- **Read dialogue alongside the action.** Use YouTube captions when available or transcribe speech locally with Whisper. Choose `--quick` for an image-only pass.
+- **Check a claim at its source.** Follow a YouTube timestamp or use `--at 84` to revisit 1m24s into the analyzed clip. Track a selected object across frames with optional SAM 2.1.
+- **Reuse work across agents.** Codex and Claude Code can share cached results. Once setup is complete, local visual analysis works offline. Ollama is optional.
 
 ## One-command install
 
@@ -18,9 +25,15 @@ From your project folder, install for Codex with [the skills CLI](https://github
 npx --yes skills@1.12.1 add pk115/reelwit -a codex -y
 ```
 
-Use `-a claude-code` for Claude Code or `-a codex claude-code --copy` for both. Add `-g` for all projects. Review your existing installations first. The non-interactive CLI can replace a skill with the same name. Start a new agent session after installation.
+To install **v4.1.1 globally for both Codex and Claude Code**, run this command instead. Back up any custom copy first because `-y` accepts replacement.
 
-With a local checkout, replace `pk115/reelwit` with the absolute repository path. In Codex you can alternatively ask `$skill-installer Install skills/reelwit from pk115/reelwit`.
+```sh
+npx --yes skills@1.12.1 add https://github.com/pk115/reelwit/tree/v4.1.1/skills/reelwit -g -a codex claude-code --copy -y
+```
+
+Start a new agent session after installation. The global command installs to `~/.agents/skills/reelwit` for Codex and `~/.claude/skills/reelwit` for Claude Code.
+
+For a local checkout, replace `pk115/reelwit` in the first command with the absolute path to the repository. In Codex you can alternatively ask `$skill-installer Install skills/reelwit from pk115/reelwit`.
 
 **Prerequisites** · The npx route uses Node.js with npm. For analysis use 64-bit Python 3.12 with venv and pip, or let `uv run --no-project --python 3.12` supply it in place of `python`. The skill needs internet access to prepare missing components. The installed folder contains everything needed to start setup.
 
@@ -37,13 +50,17 @@ The agent can interpret sheets and transcripts without Ollama. With no suitable 
 
 **Tested on Windows, Ubuntu and macOS** · Both the skills CLI and the direct installer passed the [4.1.1 installation and offline tests](https://github.com/pk115/reelwit/actions/runs/50962562471). These checks use a local checkout. We also installed directly from GitHub with the command above on Windows. Optional model downloads are outside this CI suite.
 
-[Download the 4.1.1 ZIP and SHA-256 checksum](https://github.com/pk115/reelwit/releases/tag/v4.1.1) for a fixed release. The command above follows the default branch.
+[Download the 4.1.1 ZIP and SHA-256 checksum](https://github.com/pk115/reelwit/releases/tag/v4.1.1) for a fixed release. The first command follows the default branch. The global command pins v4.1.1.
 
 ## Try it
 
+![Six timestamped frames from a synthetic sunrise and sunset clip](assets/example.jpg)
+
+*Actual output from a 12-second synthetic clip processed with `--quick`. Each label shows the time and shot index.*
+
 In Codex, try `$reelwit Summarize demo.mp4 using images only. Cite three turning points and flag any gaps.`
 
-For project CLI examples, run `cd .agents/skills/reelwit` for Codex or `cd .claude/skills/reelwit` for Claude Code. For the explicit installer use `~/.codex/skills/reelwit` or `~/.claude/skills/reelwit`. Use the equivalent absolute path if your agent installed elsewhere.
+For the global install, run `cd ~/.agents/skills/reelwit` for Codex or `cd ~/.claude/skills/reelwit` for Claude Code. For project CLI examples, run `cd .agents/skills/reelwit` for Codex or `cd .claude/skills/reelwit` for Claude Code. Use the actual install path if your agent installed elsewhere.
 
 ```sh
 python -X utf8 scripts/reelwit.py --version
