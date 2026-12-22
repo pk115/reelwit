@@ -12,7 +12,7 @@ A standalone video analysis skill for Codex and Claude Code. Turn a local video 
 
 ## One-command install
 
-From your project folder, install for Codex with [the skills CLI](https://github.com/vercel-labs/skills). The GitHub command works once the repository is accessible.
+From your project folder, install for Codex with [the skills CLI](https://github.com/vercel-labs/skills).
 
 ```sh
 npx --yes skills@1.12.1 add pk115/reelwit -a codex -y
@@ -20,7 +20,7 @@ npx --yes skills@1.12.1 add pk115/reelwit -a codex -y
 
 Use `-a claude-code` for Claude Code or `-a codex claude-code --copy` for both. Add `-g` for all projects. Review your existing installations first. The non-interactive CLI can replace a skill with the same name. Start a new agent session after installation.
 
-With a local checkout, replace `pk115/reelwit` with the absolute repository path. This works before publication. In Codex you can alternatively ask `$skill-installer Install skills/reelwit from pk115/reelwit` once the repository is accessible.
+With a local checkout, replace `pk115/reelwit` with the absolute repository path. In Codex you can alternatively ask `$skill-installer Install skills/reelwit from pk115/reelwit`.
 
 **Prerequisites** · The npx route uses Node.js with npm. For analysis use 64-bit Python 3.12 with venv and pip, or let `uv run --no-project --python 3.12` supply it in place of `python`. The skill needs internet access to prepare missing components. The installed folder contains everything needed to start setup.
 
@@ -35,7 +35,9 @@ With a local checkout, replace `pk115/reelwit` with the absolute repository path
 
 The agent can interpret sheets and transcripts without Ollama. With no suitable model the default analysis returns the available evidence and `story_skipped`. Explicit `--ask` and `--questions` need Ollama. The automatic path never pulls an Ollama model.
 
-Windows project installation was tested locally. Linux and macOS are in the [CI matrix](.github/workflows/test.yml). A previous base installer passed on Linux with 4.1.0. Native macOS verification is pending.
+**Tested on Windows, Ubuntu and macOS** · Both the skills CLI and the direct installer passed the [4.1.1 installation and offline tests](https://github.com/pk115/reelwit/actions/runs/50962562471). These checks use a local checkout. We also installed directly from GitHub with the command above on Windows. Optional model downloads are outside this CI suite.
+
+[Download the 4.1.1 ZIP and SHA-256 checksum](https://github.com/pk115/reelwit/releases/tag/v4.1.1) for a fixed release. The command above follows the default branch.
 
 ## Try it
 
